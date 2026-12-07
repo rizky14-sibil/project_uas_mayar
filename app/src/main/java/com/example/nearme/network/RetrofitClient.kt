@@ -1,0 +1,36 @@
+package com.example.nearme.network
+
+import okhttp3.OkHttpClient
+import retrofit2.Retrofit
+import retrofit2.converter.gson.GsonConverterFactory
+import java.util.concurrent.TimeUnit
+
+object RetrofitClient {
+    val endpoints = listOf(
+        "https://overpass.kumi.systems/api/interpreter",
+        "https://overpass-api.de/api/interpreter",
+        "https://overpass.private.coffee/api/interpreter",
+        "https://maps.mail.ru/osm/tools/overpass/api/interpreter"
+    )
+
+    val api: OverpassApi by lazy {
+        val klien = OkHttpClient.Builder()
+            .connectTimeout(15, TimeUnit.SECONDS)
+            .readTimeout(45, TimeUnit.SECONDS)
+            .addInterceptor { chain ->
+                val permintaan = chain.request().newBuilder()
+                    .header("User-Agent", "NearMeApp/1.0 (tugas kuliah)")
+                    .build()
+                chain.proceed(permintaan)
+            }
+            .build()
+
+        Retrofit.Builder()
+            .baseUrl("https://overpass-api.de/")
+            .client(klien)
+            .addConverterFactory(GsonConverterFactory.create())
+            .build()
+            .create(OverpassApi::class.java)
+    }
+}
+

@@ -1,0 +1,224 @@
+package com.example.nearme.ui
+
+import android.Manifest
+import android.annotation.SuppressLint
+import android.content.pm.PackageManager
+import android.location.Location
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.AdapterView
+import android.widget.ArrayAdapter
+import android.widget.Button
+import android.widget.Spinner
+import android.widget.TextView
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
+import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import com.example.nearme.DetailActivity
+import com.example.nearme.MainActivity
+import com.example.nearme.R
+import com.example.nearme.adapter.TempatAdapter
+import com.example.nearme.data.Prefs
+import com.example.nearme.data.TempatRepository
+import com.example.nearme.model.Tempat
+import com.google.android.gms.location.LocationServices
+import com.google.android.gms.location.Priority
+import com.google.android.gms.tasks.CancellationTokenSource
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+
+class JelajahFragment : Fragment() {
+
+    private lateinit var tvStatus: TextView
+    private lateinit var recycler: RecyclerView
+    private lateinit var spinnerKategori: Spinner
+    private lateinit var btnMuat: Button
+    private lateinit var adapter: TempatAdapter
+
+    // Hasil disimpan di fragment supaya pindah tab tidak memuat ulang dari internet
+    private var semuaHasil: List<Tempat> = emptyList()
+    private var radiusTerakhir = -1
+    private var pekerjaan: Job? = null
+
+    private val daftarKategori = listOf("Semua", "Restoran", "Kafe", "Cepat Saji", "Food Court")
+
+    private val mintaIzin = registerForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { hasil ->
+        val diberi = hasil[Manifest.permission.ACCESS_FINE_LOCATION] == true ||
+                hasil[Manifest.permission.ACCESS_COARSE_LOCATION] == true
+        if (diberi) {
+            ambilLokasi()
+        } else {
+            tvStatus.text = "Izin lokasi ditolak. Aktifkan di Pengaturan HP, lalu tekan Muat ulang."
+        }
+        // Setelah dialog izin lokasi selesai, baru minta izin notifikasi
+        (activity as? MainActivity)?.mintaIzinNotifikasiJikaPerlu()
+    }
+
+    override fun onCreateView(
+        inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
+    ): View = inflater.inflate(R.layout.fragment_jelajah, container, false)
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        tvStatus = view.findViewById(R.id.tvStatus)
+        recycler = view.findViewById(R.id.recyclerTempat)
+        spinnerKategori = view.findViewById(R.id.spinnerKategori)
+        btnMuat = view.findViewById(R.id.btnMuat)
+
+        adapter = TempatAdapter(
+            context = requireContext(),
+            daftar = emptyList(),
+            onKlik = { tempat ->
+                startActivity(DetailActivity.buatIntent(requireContext(), tempat))
+            }
+        )
+        recycler.layoutManager = LinearLayoutManager(requireContext())
+        recycler.adapter = adapter
+
+        spinnerKategori.adapter = ArrayAdapter(
+            requireContext(), android.R.layout.simple_spinner_dropdown_item, daftarKategori
+        )
+        spinnerKategori.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(
+                parent: AdapterView<*>?, v: View?, position: Int, id: Long
+            ) {
+                terapkanFilter()
+            }
+
+            override fun onNothingSelected(parent: AdapterView<*>?) {}
+        }
+
+        btnMuat.setOnClickListener { mulai() }
+
+        val radiusSekarang = Prefs.ambilRadius(requireContext())
+        if (semuaHasil.isNotEmpty() && radiusTerakhir == radiusSekarang) {
+            terapkanFilter()   // pakai hasil yang sudah ada
+        } else {
+            mulai()
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (::adapter.isInitialized) adapter.segarkan()   // bintang favorit mungkin berubah di layar detail
+    }
+
+    private fun mulai() {
+        if (sudahAdaIzin()) {
+            ambilLokasi()
+        } else {
+            mintaIzin.launch(
+                arrayOf(
+                    Manifest.permission.ACCESS_FINE_LOCATION,
+                    Manifest.permission.ACCESS_COARSE_LOCATION
+                )
+            )
+        }
+    }
+
+    private fun sudahAdaIzin(): Boolean =
+        ContextCompat.checkSelfPermission(
+            requireContext(), Manifest.permission.ACCESS_FINE_LOCATION
+        ) == PackageManager.PERMISSION_GRANTED ||
+                ContextCompat.checkSelfPermission(
+                    requireContext(), Manifest.permission.ACCESS_COARSE_LOCATION
+                ) == PackageManager.PERMISSION_GRANTED
+
+    @SuppressLint("MissingPermission") // izin sudah dicek di sudahAdaIzin()
+    private fun ambilLokasi() {
+        tvStatus.text = "Mencari lokasimu..."
+        val klien = LocationServices.getFusedLocationProviderClient(requireActivity())
+
+        klien.lastLocation.addOnSuccessListener { lokasi ->
+            if (lokasi != null) {
+                muatData(lokasi)
+            } else {
+                // Jika lastLocation null (mis. HP/emulator baru saja di-restart), minta lokasi perangkat saat ini
+                klien.getCurrentLocation(
+                    Priority.PRIORITY_HIGH_ACCURACY,
+                    CancellationTokenSource().token
+                ).addOnSuccessListener { baru ->
+                    if (baru != null) {
+                        muatData(baru)
+                    } else {
+                        // Jika belum ada lokasi GPS baru, coba pakai lokasi tersimpan di Prefs
+                        val simpanan = Prefs.ambilLokasi(requireContext())
+                        if (simpanan != null) {
+                            val lokasiSimpanan = Location("prefs").apply {
+                                latitude = simpanan.first
+                                longitude = simpanan.second
+                            }
+                            muatData(lokasiSimpanan)
+                        } else {
+                            tvStatus.text = "Lokasi belum tersedia. Pastikan GPS aktif lalu tekan Muat ulang."
+                        }
+                    }
+                }.addOnFailureListener {
+                    gunakanLokasiTersimpanAtauGagal()
+                }
+            }
+        }.addOnFailureListener {
+            gunakanLokasiTersimpanAtauGagal()
+        }
+    }
+
+    private fun gunakanLokasiTersimpanAtauGagal() {
+        if (!isAdded || view == null) return
+        val simpanan = Prefs.ambilLokasi(requireContext())
+        if (simpanan != null) {
+            val lokasiSimpanan = Location("prefs").apply {
+                latitude = simpanan.first
+                longitude = simpanan.second
+            }
+            muatData(lokasiSimpanan)
+        } else {
+            tvStatus.text = "Gagal mengambil lokasi. Pastikan GPS aktif."
+        }
+    }
+
+    private fun muatData(lokasi: Location) {
+        if (!isAdded || view == null) return
+        val ctx = requireContext().applicationContext
+        Prefs.simpanLokasi(ctx, lokasi.latitude, lokasi.longitude)
+        val radius = Prefs.ambilRadius(ctx)
+
+        tvStatus.text = "Mencari kuliner dalam radius ${formatRadius(radius)}..."
+        pekerjaan?.cancel()
+        pekerjaan = viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                val hasil = TempatRepository.cariKuliner(lokasi.latitude, lokasi.longitude, radius)
+                semuaHasil = hasil
+                radiusTerakhir = radius
+                if (hasil.isEmpty()) {
+                    adapter.perbarui(emptyList())
+                    tvStatus.text = "Belum ada data kuliner di radius ini. Coba perbesar radius di Pengaturan."
+                } else {
+                    terapkanFilter()
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                tvStatus.text = "Gagal memuat data (${e.message ?: "periksa internet"}). Tekan Muat ulang."
+            }
+        }
+    }
+
+    private fun terapkanFilter() {
+        if (!::adapter.isInitialized || semuaHasil.isEmpty()) return
+        val pilihan = daftarKategori[spinnerKategori.selectedItemPosition]
+        val tampil = if (pilihan == "Semua") semuaHasil else semuaHasil.filter { it.kategori == pilihan }
+        adapter.perbarui(tampil)
+        tvStatus.text = "Radius ${formatRadius(radiusTerakhir)} • ${tampil.size} tempat, terdekat lebih dulu"
+    }
+
+    private fun formatRadius(meter: Int): String =
+        if (meter < 1000) "$meter m" else "${meter / 1000} km"
+}
