@@ -62,7 +62,7 @@ class JelajahFragment : Fragment() {
         if (diberi) {
             ambilLokasi()
         } else {
-            tvStatus.text = "Izin lokasi ditolak. Aktifkan di Pengaturan HP, lalu tekan Muat ulang."
+            tvStatus.text = "Izin lokasi ditolak. Aktifkan di Pengaturan HP, lalu tekan Muat."
         }
         // Setelah dialog izin lokasi selesai, baru minta izin notifikasi
         (activity as? MainActivity)?.mintaIzinNotifikasiJikaPerlu()
@@ -184,7 +184,7 @@ class JelajahFragment : Fragment() {
                             }
                             muatData(lokasiSimpanan)
                         } else {
-                            tvStatus.text = "Lokasi belum tersedia. Pastikan GPS aktif lalu tekan Muat ulang."
+                            tvStatus.text = "Lokasi belum tersedia. Pastikan GPS aktif lalu tekan Muat."
                         }
                     }
                 }.addOnFailureListener {
@@ -232,7 +232,15 @@ class JelajahFragment : Fragment() {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                tvStatus.text = "Gagal memuat data (${e.message ?: "periksa internet"}). Tekan Muat ulang."
+                val pesanError = when {
+                    e.message?.contains("504") == true || e.message?.contains("Gateway") == true ->
+                        "Server publik sibuk (504). Tekan Muat untuk mencoba server alternatif."
+                    e.message?.contains("timeout") == true || e.message?.contains("timed out") == true ->
+                        "Koneksi lambat/timeout. Tekan Muat untuk mencoba lagi."
+                    else ->
+                        "Gagal memuat data (${e.message ?: "periksa internet"}). Tekan Muat."
+                }
+                tvStatus.text = pesanError
             }
         }
     }

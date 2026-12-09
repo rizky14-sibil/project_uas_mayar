@@ -8,11 +8,13 @@ import kotlinx.coroutines.withContext
 
 object TempatRepository {
 
+    private var memoryCache: List<Tempat> = emptyList()
+
     /** Ambil tempat kuliner di sekitar (lat, lon) dari OpenStreetMap, urut dari terdekat. */
     suspend fun cariKuliner(lat: Double, lon: Double, radiusMeter: Int): List<Tempat> =
         withContext(Dispatchers.IO) {
             val saring = "[\"amenity\"~\"^(restaurant|cafe|fast_food|food_court)\$\"]"
-            val query = "[out:json][timeout:35];(" +
+            val query = "[out:json][timeout:15];(" +
                     "node$saring(around:$radiusMeter,$lat,$lon);" +
                     "way$saring(around:$radiusMeter,$lat,$lon);" +
                     ");out center;"
@@ -22,19 +24,29 @@ object TempatRepository {
 
             for (endpoint in RetrofitClient.endpoints) {
                 try {
-                    respons = RetrofitClient.api.cari(endpoint, query)
-                    if (respons != null && !respons.elements.isNullOrEmpty()) break
-                    if (respons != null) break // jika respons kosong (mis. tidak ada kuliner di dekat lokasi), tetap gunakan respons tersebut
+                    val res = RetrofitClient.api.cari(endpoint, query)
+                    if (res != null && !res.elements.isNullOrEmpty()) {
+                        respons = res
+                        break
+                    }
+                    if (res != null) {
+                        respons = res // jika respons kosong (mis. tidak ada kuliner di dekat lokasi), tetap gunakan respons tersebut
+                        break
+                    }
                 } catch (e: Exception) {
                     lastException = e
                 }
             }
 
             if (respons == null && lastException != null) {
+                // Jika server sibuk/timeout tapi ada cache memori sebelumnya, tampilkan cache tersebut
+                if (memoryCache.isNotEmpty()) {
+                    return@withContext memoryCache
+                }
                 throw lastException
             }
 
-            (respons?.elements ?: emptyList())
+            val hasil = (respons?.elements ?: emptyList())
                 .mapNotNull { e ->
                     val tags = e.tags ?: return@mapNotNull null
                     val nama = tags["name"]?.trim().orEmpty()
@@ -57,6 +69,11 @@ object TempatRepository {
                 }
                 .sortedBy { it.jarakMeter }
                 .take(100)
+
+            if (hasil.isNotEmpty()) {
+                memoryCache = hasil
+            }
+            hasil
         }
 
     private fun namaKategori(amenity: String?): String = when (amenity) {
