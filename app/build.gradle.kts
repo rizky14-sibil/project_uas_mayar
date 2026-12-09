@@ -10,11 +10,11 @@ if (file("google-services.json").exists()) {
 }
 
 android {
-    namespace = "com.example.nearme"
+    namespace = "com.example.mayar"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.example.nearme"
+        applicationId = "com.example.mayar"
         minSdk = 24
         targetSdk = 34
         versionCode = 1

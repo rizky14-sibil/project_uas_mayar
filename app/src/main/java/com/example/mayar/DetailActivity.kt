@@ -1,4 +1,4 @@
-package com.example.nearme
+package com.example.mayar
 
 import android.content.ActivityNotFoundException
 import android.content.Context
@@ -9,9 +9,9 @@ import android.widget.Button
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
-import com.example.nearme.data.Prefs
-import com.example.nearme.model.Tempat
-import com.example.nearme.util.formatJarak
+import com.example.mayar.data.Prefs
+import com.example.mayar.model.Tempat
+import com.example.mayar.util.formatJarak
 
 class DetailActivity : AppCompatActivity() {
 
@@ -86,13 +86,13 @@ class DetailActivity : AppCompatActivity() {
         val geo = Uri.parse("geo:0,0?q=${tempat.latitude},${tempat.longitude}(${Uri.encode(tempat.nama)})")
         try {
             startActivity(Intent(Intent.ACTION_VIEW, geo))
-        } catch (e: ActivityNotFoundException) {
+        } catch (_: ActivityNotFoundException) {
             val web = Uri.parse(
                 "https://www.google.com/maps/search/?api=1&query=${tempat.latitude},${tempat.longitude}"
             )
             try {
                 startActivity(Intent(Intent.ACTION_VIEW, web))
-            } catch (e2: ActivityNotFoundException) {
+            } catch (_: ActivityNotFoundException) {
                 Toast.makeText(this, "Tidak ada aplikasi peta atau browser", Toast.LENGTH_SHORT).show()
             }
         }

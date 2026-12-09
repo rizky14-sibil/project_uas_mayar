@@ -1,10 +1,13 @@
-package com.example.nearme.util
+package com.example.mayar.util
 
 import android.location.Location
 
-fun hitungJarak(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Float {
+fun hitungJarak(
+    latAwal: Double, lonAwal: Double,
+    latTujuan: Double, lonTujuan: Double
+): Float {
     val hasil = FloatArray(1)
-    Location.distanceBetween(lat1, lon1, lat2, lon2, hasil)
+    Location.distanceBetween(latAwal, lonAwal, latTujuan, lonTujuan, hasil)
     return hasil[0]
 }
 

@@ -1,4 +1,4 @@
-package com.example.nearme.ui
+package com.example.mayar.ui
 
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -8,16 +8,17 @@ import android.widget.TextView
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.example.nearme.DetailActivity
-import com.example.nearme.R
-import com.example.nearme.adapter.TempatAdapter
-import com.example.nearme.data.Prefs
-import com.example.nearme.util.hitungJarak
+import com.example.mayar.DetailActivity
+import com.example.mayar.R
+import com.example.mayar.adapter.TempatAdapter
+import com.example.mayar.data.Prefs
+import com.example.mayar.util.hitungJarak
 
 class FavoritFragment : Fragment() {
 
-    private lateinit var adapter: TempatAdapter
+    private lateinit var recycler: RecyclerView
     private lateinit var tvKosong: TextView
+    private lateinit var adapter: TempatAdapter
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
@@ -25,16 +26,15 @@ class FavoritFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        recycler = view.findViewById(R.id.recyclerFavorit)
         tvKosong = view.findViewById(R.id.tvKosong)
-        val recycler = view.findViewById<RecyclerView>(R.id.recyclerFavorit)
 
         adapter = TempatAdapter(
             context = requireContext(),
             daftar = emptyList(),
             onKlik = { tempat ->
                 startActivity(DetailActivity.buatIntent(requireContext(), tempat))
-            },
-            onFavoritBerubah = { muatData() }   // tempat yang di-unfavorit langsung hilang
+            }
         )
         recycler.layoutManager = LinearLayoutManager(requireContext())
         recycler.adapter = adapter
@@ -46,16 +46,17 @@ class FavoritFragment : Fragment() {
     }
 
     private fun muatData() {
+        if (!::adapter.isInitialized) return
         val ctx = requireContext()
         val lokasi = Prefs.ambilLokasi(ctx)
+        var daftar = Prefs.ambilFavorit(ctx)
 
-        val daftar = Prefs.ambilFavorit(ctx)
-            .map { t ->
-                if (lokasi != null) {
-                    t.copy(jarakMeter = hitungJarak(lokasi.first, lokasi.second, t.latitude, t.longitude))
-                } else t
-            }
-            .sortedBy { if (it.jarakMeter < 0) Float.MAX_VALUE else it.jarakMeter }
+        if (lokasi != null) {
+            daftar = daftar.map { t ->
+                val j = hitungJarak(lokasi.first, lokasi.second, t.latitude, t.longitude)
+                t.copy(jarakMeter = j)
+            }.sortedBy { it.jarakMeter }
+        }
 
         adapter.perbarui(daftar)
         tvKosong.visibility = if (daftar.isEmpty()) View.VISIBLE else View.GONE

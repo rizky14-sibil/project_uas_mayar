@@ -1,5 +1,5 @@
 <resources>
-    <style name="Theme.NearMe" parent="Theme.Material3.DayNight.NoActionBar">
+    <style name="Theme.MAYAR" parent="Theme.Material3.DayNight.NoActionBar">
         <!-- Brand Colors -->
         <item name="colorPrimary">@color/brand_primary</item>
         <item name="colorOnPrimary">@color/brand_on_primary</item>

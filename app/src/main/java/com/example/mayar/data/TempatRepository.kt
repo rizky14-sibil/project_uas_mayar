@@ -1,9 +1,9 @@
-package com.example.nearme.data
+package com.example.mayar.data
 
-import com.example.nearme.model.Tempat
-import com.example.nearme.network.OverpassResponse
-import com.example.nearme.network.RetrofitClient
-import com.example.nearme.util.hitungJarak
+import com.example.mayar.model.Tempat
+import com.example.mayar.network.OverpassResponse
+import com.example.mayar.network.RetrofitClient
+import com.example.mayar.util.hitungJarak
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope

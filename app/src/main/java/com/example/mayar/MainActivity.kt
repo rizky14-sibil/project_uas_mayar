@@ -1,4 +1,4 @@
-package com.example.nearme
+package com.example.mayar
 
 import android.Manifest
 import android.content.pm.PackageManager
@@ -9,10 +9,10 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
-import com.example.nearme.data.Prefs
-import com.example.nearme.ui.FavoritFragment
-import com.example.nearme.ui.JelajahFragment
-import com.example.nearme.ui.PengaturanFragment
+import com.example.mayar.data.Prefs
+import com.example.mayar.ui.FavoritFragment
+import com.example.mayar.ui.JelajahFragment
+import com.example.mayar.ui.PengaturanFragment
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.firebase.messaging.FirebaseMessaging
 
@@ -85,7 +85,7 @@ class MainActivity : AppCompatActivity() {
                 Prefs.simpanToken(applicationContext, token)
             }
             FirebaseMessaging.getInstance().subscribeToTopic("kuliner")
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             // Firebase belum disiapkan (google-services.json belum ada) -> abaikan
         }
     }

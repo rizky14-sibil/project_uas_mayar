@@ -12,7 +12,11 @@
         android:roundIcon="@drawable/ic_logo"
         android:label="@string/app_name"
         android:supportsRtl="true"
-        android:theme="@style/Theme.NearMe">
+        android:theme="@style/Theme.MAYAR">
+
+        <activity
+            android:name=".DetailActivity"
+            android:exported="false" />
 
         <activity
             android:name=".MainActivity"
@@ -22,10 +26,6 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-
-        <activity
-            android:name=".DetailActivity"
-            android:exported="false" />
 
         <service
             android:name=".MyFirebaseService"

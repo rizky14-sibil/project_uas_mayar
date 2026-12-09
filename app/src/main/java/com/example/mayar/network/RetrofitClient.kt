@@ -1,4 +1,4 @@
-package com.example.nearme.network
+package com.example.mayar.network
 
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit

@@ -1,14 +1,14 @@
-package com.example.nearme.data
+package com.example.mayar.data
 
 import android.content.Context
 import androidx.appcompat.app.AppCompatDelegate
-import com.example.nearme.model.Tempat
+import com.example.mayar.model.Tempat
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 
 // Semua penyimpanan lokal (SharedPreferences) dikumpulkan di satu tempat.
 object Prefs {
-    private const val NAMA_FILE = "nearme_prefs"
+    private const val NAMA_FILE = "mayar_prefs"
     private const val KEY_RADIUS = "radius_meter"
     private const val KEY_FAVORIT = "favorit_json"
     private const val KEY_LAT = "lokasi_lat"
@@ -42,7 +42,7 @@ object Prefs {
         return try {
             val tipe = object : TypeToken<List<Tempat>>() {}.type
             gson.fromJson<List<Tempat>>(json, tipe) ?: emptyList()
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             emptyList()
         }
     }

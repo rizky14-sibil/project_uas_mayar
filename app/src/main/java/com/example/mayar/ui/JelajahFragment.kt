@@ -1,4 +1,4 @@
-package com.example.nearme.ui
+package com.example.mayar.ui
 
 import android.Manifest
 import android.annotation.SuppressLint
@@ -22,13 +22,13 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.example.nearme.DetailActivity
-import com.example.nearme.MainActivity
-import com.example.nearme.R
-import com.example.nearme.adapter.TempatAdapter
-import com.example.nearme.data.Prefs
-import com.example.nearme.data.TempatRepository
-import com.example.nearme.model.Tempat
+import com.example.mayar.DetailActivity
+import com.example.mayar.MainActivity
+import com.example.mayar.R
+import com.example.mayar.adapter.TempatAdapter
+import com.example.mayar.data.Prefs
+import com.example.mayar.data.TempatRepository
+import com.example.mayar.model.Tempat
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
 import com.google.android.gms.tasks.CancellationTokenSource

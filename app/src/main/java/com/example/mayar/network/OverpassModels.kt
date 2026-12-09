@@ -1,4 +1,4 @@
-package com.example.nearme.network
+package com.example.mayar.network
 
 // Dibuat nullable semua: Gson tidak memeriksa null-safety Kotlin.
 data class OverpassResponse(

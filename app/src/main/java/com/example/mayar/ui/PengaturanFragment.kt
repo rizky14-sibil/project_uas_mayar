@@ -1,4 +1,4 @@
-package com.example.nearme.ui
+package com.example.mayar.ui
 
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -10,8 +10,8 @@ import android.widget.Spinner
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.fragment.app.Fragment
-import com.example.nearme.R
-import com.example.nearme.data.Prefs
+import com.example.mayar.R
+import com.example.mayar.data.Prefs
 
 class PengaturanFragment : Fragment() {
 

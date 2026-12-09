@@ -1,4 +1,4 @@
-package com.example.nearme.network
+package com.example.mayar.network
 
 import retrofit2.http.GET
 import retrofit2.http.Query
@@ -11,4 +11,3 @@ interface OverpassApi {
         @Query("data") query: String
     ): OverpassResponse
 }
-
