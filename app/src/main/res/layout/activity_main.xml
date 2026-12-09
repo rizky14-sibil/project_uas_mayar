@@ -18,8 +18,8 @@
         android:layout_height="wrap_content"
         android:background="@color/app_surface"
         app:elevation="8dp"
-        app:itemIconTint="@color/brand_primary"
+        app:itemIconTint="@color/brand_orange"
         app:itemRippleColor="@color/brand_primary_container"
-        app:itemTextColor="@color/brand_primary"
+        app:itemTextColor="@color/brand_orange"
         app:menu="@menu/menu_bottom_nav" />
 </LinearLayout>

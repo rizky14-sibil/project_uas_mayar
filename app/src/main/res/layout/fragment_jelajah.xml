@@ -47,7 +47,7 @@
             android:layout_marginStart="10dp"
             android:text="Muat ulang"
             android:textColor="@color/brand_on_primary"
-            app:backgroundTint="@color/brand_primary"
+            app:backgroundTint="@color/brand_orange"
             app:cornerRadius="12dp" />
     </LinearLayout>
 
