@@ -6,7 +6,7 @@ import retrofit2.converter.gson.GsonConverterFactory
 import java.util.concurrent.TimeUnit
 
 object RetrofitClient {
-    // Daftar server Overpass API publik alternatif untuk failover cepat jika server utama 504/busy
+    // Daftar server Overpass API publik alternatif untuk failover & request paralel cepat
     val endpoints = listOf(
         "https://overpass-api.de/api/interpreter",
         "https://lz4.overpass-api.de/api/interpreter",
@@ -18,8 +18,8 @@ object RetrofitClient {
 
     val api: OverpassApi by lazy {
         val klien = OkHttpClient.Builder()
-            .connectTimeout(8, TimeUnit.SECONDS)
-            .readTimeout(15, TimeUnit.SECONDS)
+            .connectTimeout(4, TimeUnit.SECONDS)
+            .readTimeout(8, TimeUnit.SECONDS)
             .addInterceptor { chain ->
                 val permintaan = chain.request().newBuilder()
                     .header("User-Agent", "MAYARApp/1.0 (tugas kuliah)")

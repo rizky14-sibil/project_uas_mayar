@@ -1,52 +1,77 @@
 package com.example.nearme.data
 
 import com.example.nearme.model.Tempat
+import com.example.nearme.network.OverpassResponse
 import com.example.nearme.network.RetrofitClient
 import com.example.nearme.util.hitungJarak
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
 
 object TempatRepository {
 
     private var memoryCache: List<Tempat> = emptyList()
 
-    /** Ambil tempat kuliner di sekitar (lat, lon) dari OpenStreetMap, urut dari terdekat. */
+    /** Ambil tempat kuliner di sekitar (lat, lon) dari OpenStreetMap secara paralel & super cepat. */
     suspend fun cariKuliner(lat: Double, lon: Double, radiusMeter: Int): List<Tempat> =
         withContext(Dispatchers.IO) {
             val saring = "[\"amenity\"~\"^(restaurant|cafe|fast_food|food_court)\$\"]"
-            val query = "[out:json][timeout:15];(" +
+            // Menggunakan query 'out body center qt 100' untuk memanfaatkan spatial index C++ Overpass yang sangat cepat
+            val query = "[out:json][timeout:8];(" +
                     "node$saring(around:$radiusMeter,$lat,$lon);" +
                     "way$saring(around:$radiusMeter,$lat,$lon);" +
-                    ");out center;"
+                    ");out body center qt 100;"
 
-            var respons: com.example.nearme.network.OverpassResponse? = null
-            var lastException: Exception? = null
+            var respons: OverpassResponse? = null
 
-            for (endpoint in RetrofitClient.endpoints) {
-                try {
-                    val res = RetrofitClient.api.cari(endpoint, query)
+            // Panggil 3 endpoint server teratas secara paralel; ambil hasil pertama yang sukses
+            coroutineScope {
+                val deferreds = RetrofitClient.endpoints.take(3).map { endpoint ->
+                    async {
+                        try {
+                            RetrofitClient.api.cari(endpoint, query)
+                        } catch (_: Exception) {
+                            null
+                        }
+                    }
+                }
+
+                for (deferred in deferreds) {
+                    val res = deferred.await()
                     if (res != null && !res.elements.isNullOrEmpty()) {
                         respons = res
                         break
+                    } else if (res != null && respons == null) {
+                        respons = res
                     }
-                    if (res != null) {
-                        respons = res // jika respons kosong (mis. tidak ada kuliner di dekat lokasi), tetap gunakan respons tersebut
-                        break
-                    }
-                } catch (e: Exception) {
-                    lastException = e
                 }
             }
 
-            if (respons == null && lastException != null) {
-                // Jika server sibuk/timeout tapi ada cache memori sebelumnya, tampilkan cache tersebut
+            // Jika 3 server teratas tidak merespons, coba server alternatif sisa
+            if (respons == null) {
+                for (endpoint in RetrofitClient.endpoints.drop(3)) {
+                    try {
+                        val res = RetrofitClient.api.cari(endpoint, query)
+                        if (res != null) {
+                            respons = res
+                            if (!res.elements.isNullOrEmpty()) break
+                        }
+                    } catch (_: Exception) {
+                        // abaikan & coba berikutnya
+                    }
+                }
+            }
+
+            if (respons == null) {
+                // Jika offline atau server publik lagi down total, gunakan memory cache jika ada
                 if (memoryCache.isNotEmpty()) {
                     return@withContext memoryCache
                 }
-                throw lastException
+                throw Exception("Server Overpass tidak merespons. Periksa koneksi internet.")
             }
 
-            val hasil = (respons?.elements ?: emptyList())
+            val hasil = (respons.elements ?: emptyList())
                 .mapNotNull { e ->
                     val tags = e.tags ?: return@mapNotNull null
                     val nama = tags["name"]?.trim().orEmpty()
