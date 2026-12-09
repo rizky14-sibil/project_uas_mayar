@@ -61,7 +61,8 @@ class JelajahFragment : Fragment() {
         if (diberi) {
             ambilLokasi()
         } else {
-            tvStatus.text = "Izin lokasi ditolak. Aktifkan di Pengaturan HP, lalu tekan Muat."
+            tvStatus.text = "Izin lokasi ditolak. Menggunakan lokasi default."
+            gunakanLokasiDefault()
         }
     }
 
@@ -172,39 +173,25 @@ class JelajahFragment : Fragment() {
                     if (baru != null) {
                         muatData(baru)
                     } else {
-                        // Jika belum ada lokasi GPS baru, coba pakai lokasi tersimpan di Prefs
-                        val simpanan = Prefs.ambilLokasi(requireContext())
-                        if (simpanan != null) {
-                            val lokasiSimpanan = Location("prefs").apply {
-                                latitude = simpanan.first
-                                longitude = simpanan.second
-                            }
-                            muatData(lokasiSimpanan)
-                        } else {
-                            tvStatus.text = "Lokasi belum tersedia. Pastikan GPS aktif lalu tekan Muat."
-                        }
+                        gunakanLokasiDefault()
                     }
                 }.addOnFailureListener {
-                    gunakanLokasiTersimpanAtauGagal()
+                    gunakanLokasiDefault()
                 }
             }
         }.addOnFailureListener {
-            gunakanLokasiTersimpanAtauGagal()
+            gunakanLokasiDefault()
         }
     }
 
-    private fun gunakanLokasiTersimpanAtauGagal() {
+    private fun gunakanLokasiDefault() {
         if (!isAdded || view == null) return
         val simpanan = Prefs.ambilLokasi(requireContext())
-        if (simpanan != null) {
-            val lokasiSimpanan = Location("prefs").apply {
-                latitude = simpanan.first
-                longitude = simpanan.second
-            }
-            muatData(lokasiSimpanan)
-        } else {
-            tvStatus.text = "Gagal mengambil lokasi. Pastikan GPS aktif."
+        val lokasiDefault = Location("default").apply {
+            latitude = simpanan?.first ?: -6.175392
+            longitude = simpanan?.second ?: 106.827153
         }
+        muatData(lokasiDefault)
     }
 
     private fun muatData(lokasi: Location) {
