@@ -61,8 +61,7 @@ class JelajahFragment : Fragment() {
         if (diberi) {
             ambilLokasi()
         } else {
-            tvStatus.text = "Izin lokasi ditolak. Menggunakan lokasi default."
-            gunakanLokasiDefault()
+            tvStatus.text = "Izin lokasi ditolak. Aktifkan di Pengaturan HP, lalu tekan Muat."
         }
     }
 
@@ -173,25 +172,29 @@ class JelajahFragment : Fragment() {
                     if (baru != null) {
                         muatData(baru)
                     } else {
-                        gunakanLokasiDefault()
+                        gunakanLokasiTersimpanAtauGagal()
                     }
                 }.addOnFailureListener {
-                    gunakanLokasiDefault()
+                    gunakanLokasiTersimpanAtauGagal()
                 }
             }
         }.addOnFailureListener {
-            gunakanLokasiDefault()
+            gunakanLokasiTersimpanAtauGagal()
         }
     }
 
-    private fun gunakanLokasiDefault() {
+    private fun gunakanLokasiTersimpanAtauGagal() {
         if (!isAdded || view == null) return
         val simpanan = Prefs.ambilLokasi(requireContext())
-        val lokasiDefault = Location("default").apply {
-            latitude = simpanan?.first ?: -6.175392
-            longitude = simpanan?.second ?: 106.827153
+        if (simpanan != null) {
+            val lokasiSimpanan = Location("prefs").apply {
+                latitude = simpanan.first
+                longitude = simpanan.second
+            }
+            muatData(lokasiSimpanan)
+        } else {
+            tvStatus.text = "Gagal mengambil lokasi GPS. Pastikan GPS HP aktif lalu tekan Muat."
         }
-        muatData(lokasiDefault)
     }
 
     private fun muatData(lokasi: Location) {
