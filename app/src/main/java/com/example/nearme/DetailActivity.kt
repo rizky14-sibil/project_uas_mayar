@@ -73,6 +73,7 @@ class DetailActivity : AppCompatActivity() {
         }
 
         findViewById<Button>(R.id.btnMaps).setOnClickListener { bukaPeta() }
+        findViewById<Button>(R.id.btnBagikan).setOnClickListener { bagikanTempat() }
         findViewById<Button>(R.id.btnKembali).setOnClickListener { finish() }
     }
 
@@ -95,5 +96,24 @@ class DetailActivity : AppCompatActivity() {
                 Toast.makeText(this, "Tidak ada aplikasi peta atau browser", Toast.LENGTH_SHORT).show()
             }
         }
+    }
+
+    private fun bagikanTempat() {
+        val pesan = """
+            📍 Ayo mampir ke ${tempat.nama}!
+            
+            Kategori: ${tempat.kategori}
+            Alamat: ${tempat.alamat}
+            Jarak: ${formatJarak(tempat.jarakMeter)}
+            
+            Lihat lokasi di Google Maps:
+            https://www.google.com/maps/search/?api=1&query=${tempat.latitude},${tempat.longitude}
+        """.trimIndent()
+
+        val intent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_TEXT, pesan)
+        }
+        startActivity(Intent.createChooser(intent, "Bagikan via"))
     }
 }

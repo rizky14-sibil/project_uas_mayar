@@ -1,6 +1,7 @@
 package com.example.nearme.data
 
 import android.content.Context
+import androidx.appcompat.app.AppCompatDelegate
 import com.example.nearme.model.Tempat
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
@@ -13,11 +14,20 @@ object Prefs {
     private const val KEY_LAT = "lokasi_lat"
     private const val KEY_LON = "lokasi_lon"
     private const val KEY_TOKEN = "fcm_token"
+    private const val KEY_TEMA = "app_theme_mode"
 
     private val gson = Gson()
 
     private fun prefs(ctx: Context) =
         ctx.getSharedPreferences(NAMA_FILE, Context.MODE_PRIVATE)
+
+    // ----- Tema Mode Gelap/Terang -----
+    fun ambilTema(ctx: Context): Int =
+        prefs(ctx).getInt(KEY_TEMA, AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM)
+
+    fun simpanTema(ctx: Context, mode: Int) {
+        prefs(ctx).edit().putInt(KEY_TEMA, mode).apply()
+    }
 
     // ----- Radius pencarian -----
     fun ambilRadius(ctx: Context): Int = prefs(ctx).getInt(KEY_RADIUS, 1000)

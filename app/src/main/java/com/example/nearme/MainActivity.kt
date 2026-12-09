@@ -6,6 +6,7 @@ import android.os.Build
 import android.os.Bundle
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import com.example.nearme.data.Prefs
@@ -27,6 +28,9 @@ class MainActivity : AppCompatActivity() {
     ) { /* tidak ada tindakan khusus; kalau ditolak notifikasi tidak muncul */ }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // Terapkan tema yang tersimpan di Prefs
+        AppCompatDelegate.setDefaultNightMode(Prefs.ambilTema(this))
+
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 

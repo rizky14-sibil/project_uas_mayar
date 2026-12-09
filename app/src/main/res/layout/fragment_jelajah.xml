@@ -7,6 +7,7 @@
     android:orientation="vertical"
     android:padding="16dp">
 
+    <!-- Header Logo & Tagline -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -42,10 +43,37 @@
         </LinearLayout>
     </LinearLayout>
 
-    <LinearLayout
+    <!-- Search Bar (Fitur 1) -->
+    <com.google.android.material.card.MaterialCardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
+        app:cardBackgroundColor="@color/app_surface"
+        app:cardCornerRadius="12dp"
+        app:cardElevation="1dp"
+        app:strokeColor="@color/app_outline"
+        app:strokeWidth="1dp">
+
+        <EditText
+            android:id="@+id/etCariNama"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:background="@null"
+            android:hint="Cari nama tempat..."
+            android:imeOptions="actionSearch"
+            android:inputType="text"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:textColor="@color/app_on_surface"
+            android:textColorHint="@color/app_on_surface_variant"
+            android:textSize="14sp" />
+    </com.google.android.material.card.MaterialCardView>
+
+    <!-- Filter & Sort Options (Fitur 4) -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
@@ -63,16 +91,35 @@
                 android:id="@+id/spinnerKategori"
                 android:layout_width="match_parent"
                 android:layout_height="44dp"
-                android:paddingStart="8dp"
-                android:paddingEnd="8dp" />
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp" />
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            app:cardBackgroundColor="@color/app_surface"
+            app:cardCornerRadius="12dp"
+            app:cardElevation="1dp"
+            app:strokeColor="@color/app_outline"
+            app:strokeWidth="1dp">
+
+            <Spinner
+                android:id="@+id/spinnerUrut"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp" />
         </com.google.android.material.card.MaterialCardView>
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnMuat"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="10dp"
-            android:text="Muat ulang"
+            android:layout_marginStart="8dp"
+            android:text="Muat"
             android:textColor="@color/brand_on_primary"
             app:backgroundTint="@color/brand_primary"
             app:cornerRadius="12dp" />

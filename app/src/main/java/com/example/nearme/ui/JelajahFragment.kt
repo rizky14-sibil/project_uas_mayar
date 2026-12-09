@@ -5,12 +5,15 @@ import android.annotation.SuppressLint
 import android.content.pm.PackageManager
 import android.location.Location
 import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.Button
+import android.widget.EditText
 import android.widget.Spinner
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
@@ -37,7 +40,9 @@ class JelajahFragment : Fragment() {
 
     private lateinit var tvStatus: TextView
     private lateinit var recycler: RecyclerView
+    private lateinit var etCariNama: EditText
     private lateinit var spinnerKategori: Spinner
+    private lateinit var spinnerUrut: Spinner
     private lateinit var btnMuat: Button
     private lateinit var adapter: TempatAdapter
 
@@ -47,6 +52,7 @@ class JelajahFragment : Fragment() {
     private var pekerjaan: Job? = null
 
     private val daftarKategori = listOf("Semua", "Restoran", "Kafe", "Cepat Saji", "Food Court")
+    private val daftarUrut = listOf("Terdekat", "Terjauh", "Nama (A-Z)", "Nama (Z-A)")
 
     private val mintaIzin = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -70,7 +76,9 @@ class JelajahFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         tvStatus = view.findViewById(R.id.tvStatus)
         recycler = view.findViewById(R.id.recyclerTempat)
+        etCariNama = view.findViewById(R.id.etCariNama)
         spinnerKategori = view.findViewById(R.id.spinnerKategori)
+        spinnerUrut = view.findViewById(R.id.spinnerUrut)
         btnMuat = view.findViewById(R.id.btnMuat)
 
         adapter = TempatAdapter(
@@ -83,18 +91,36 @@ class JelajahFragment : Fragment() {
         recycler.layoutManager = LinearLayoutManager(requireContext())
         recycler.adapter = adapter
 
+        // Setup Spinner Kategori
         spinnerKategori.adapter = ArrayAdapter(
             requireContext(), android.R.layout.simple_spinner_dropdown_item, daftarKategori
         )
         spinnerKategori.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-            override fun onItemSelected(
-                parent: AdapterView<*>?, v: View?, position: Int, id: Long
-            ) {
+            override fun onItemSelected(parent: AdapterView<*>?, v: View?, position: Int, id: Long) {
                 terapkanFilter()
             }
-
             override fun onNothingSelected(parent: AdapterView<*>?) {}
         }
+
+        // Setup Spinner Urut
+        spinnerUrut.adapter = ArrayAdapter(
+            requireContext(), android.R.layout.simple_spinner_dropdown_item, daftarUrut
+        )
+        spinnerUrut.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, v: View?, position: Int, id: Long) {
+                terapkanFilter()
+            }
+            override fun onNothingSelected(parent: AdapterView<*>?) {}
+        }
+
+        // Setup TextWatcher pencarian nama
+        etCariNama.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                terapkanFilter()
+            }
+            override fun afterTextChanged(s: Editable?) {}
+        })
 
         btnMuat.setOnClickListener { mulai() }
 
@@ -213,10 +239,33 @@ class JelajahFragment : Fragment() {
 
     private fun terapkanFilter() {
         if (!::adapter.isInitialized || semuaHasil.isEmpty()) return
-        val pilihan = daftarKategori[spinnerKategori.selectedItemPosition]
-        val tampil = if (pilihan == "Semua") semuaHasil else semuaHasil.filter { it.kategori == pilihan }
-        adapter.perbarui(tampil)
-        tvStatus.text = "Radius ${formatRadius(radiusTerakhir)} • ${tampil.size} tempat, terdekat lebih dulu"
+
+        val query = etCariNama.text.toString().trim().lowercase()
+        val pilihanKategori = daftarKategori[spinnerKategori.selectedItemPosition]
+        val pilihanUrut = spinnerUrut.selectedItemPosition
+
+        var hasilFilter = semuaHasil
+
+        // 1. Filter Kategori
+        if (pilihanKategori != "Semua") {
+            hasilFilter = hasilFilter.filter { it.kategori == pilihanKategori }
+        }
+
+        // 2. Filter Nama Teks (Search Bar)
+        if (query.isNotEmpty()) {
+            hasilFilter = hasilFilter.filter { it.nama.lowercase().contains(query) }
+        }
+
+        // 3. Sorting / Pengurutan
+        hasilFilter = when (pilihanUrut) {
+            1 -> hasilFilter.sortedByDescending { it.jarakMeter } // Terjauh
+            2 -> hasilFilter.sortedBy { it.nama.lowercase() }     // Nama (A-Z)
+            3 -> hasilFilter.sortedByDescending { it.nama.lowercase() } // Nama (Z-A)
+            else -> hasilFilter.sortedBy { it.jarakMeter }         // Terdekat (Default)
+        }
+
+        adapter.perbarui(hasilFilter)
+        tvStatus.text = "Radius ${formatRadius(radiusTerakhir)} • ${hasilFilter.size} tempat ditemukan"
     }
 
     private fun formatRadius(meter: Int): String =
