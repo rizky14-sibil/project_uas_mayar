@@ -19,7 +19,7 @@ object RetrofitClient {
             .readTimeout(45, TimeUnit.SECONDS)
             .addInterceptor { chain ->
                 val permintaan = chain.request().newBuilder()
-                    .header("User-Agent", "NearMeApp/1.0 (tugas kuliah)")
+                    .header("User-Agent", "MAYARApp/1.0 (tugas kuliah)")
                     .build()
                 chain.proceed(permintaan)
             }

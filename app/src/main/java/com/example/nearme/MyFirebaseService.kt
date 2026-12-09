@@ -20,7 +20,7 @@ class MyFirebaseService : FirebaseMessagingService() {
 
     // Dipanggil saat pesan masuk (data message, atau notification message saat app dibuka)
     override fun onMessageReceived(message: RemoteMessage) {
-        val judul = message.data["judul"] ?: message.notification?.title ?: "NearMe"
+        val judul = message.data["judul"] ?: message.notification?.title ?: "MAYAR"
         val isi = message.data["isi"] ?: message.notification?.body ?: return
         tampilkanNotifikasi(judul, isi)
     }
