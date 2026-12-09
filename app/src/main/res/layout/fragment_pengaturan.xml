@@ -11,13 +11,27 @@
         android:orientation="vertical"
         android:padding="20dp">
 
-        <TextView
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Pengaturan"
-            android:textColor="@color/app_on_surface"
-            android:textSize="22sp"
-            android:textStyle="bold" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:contentDescription="Logo NearMe"
+                android:src="@drawable/ic_logo" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:text="Pengaturan"
+                android:textColor="@color/app_on_surface"
+                android:textSize="22sp"
+                android:textStyle="bold" />
+        </LinearLayout>
 
         <!-- Card Radius -->
         <com.google.android.material.card.MaterialCardView
@@ -57,7 +71,7 @@
                     android:layout_marginTop="12dp"
                     android:text="Simpan Radius"
                     android:textColor="@color/brand_on_primary"
-                    app:backgroundTint="@color/brand_orange"
+                    app:backgroundTint="@color/brand_primary"
                     app:cornerRadius="12dp" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
