@@ -23,7 +23,6 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.mayar.DetailActivity
-import com.example.mayar.MainActivity
 import com.example.mayar.R
 import com.example.mayar.adapter.TempatAdapter
 import com.example.mayar.data.Prefs
@@ -64,8 +63,6 @@ class JelajahFragment : Fragment() {
         } else {
             tvStatus.text = "Izin lokasi ditolak. Aktifkan di Pengaturan HP, lalu tekan Muat."
         }
-        // Setelah dialog izin lokasi selesai, baru minta izin notifikasi
-        (activity as? MainActivity)?.mintaIzinNotifikasiJikaPerlu()
     }
 
     override fun onCreateView(

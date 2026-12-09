@@ -13,7 +13,6 @@ object Prefs {
     private const val KEY_FAVORIT = "favorit_json"
     private const val KEY_LAT = "lokasi_lat"
     private const val KEY_LON = "lokasi_lon"
-    private const val KEY_TOKEN = "fcm_token"
     private const val KEY_TEMA = "app_theme_mode"
 
     private val gson = Gson()
@@ -73,11 +72,4 @@ object Prefs {
         val lon = prefs(ctx).getString(KEY_LON, null)?.toDoubleOrNull() ?: return null
         return Pair(lat, lon)
     }
-
-    // ----- Token FCM -----
-    fun simpanToken(ctx: Context, token: String) {
-        prefs(ctx).edit().putString(KEY_TOKEN, token).apply()
-    }
-
-    fun ambilToken(ctx: Context): String? = prefs(ctx).getString(KEY_TOKEN, null)
 }
